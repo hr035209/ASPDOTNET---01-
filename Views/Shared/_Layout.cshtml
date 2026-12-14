@@ -1,0 +1,438 @@
+﻿@using Microsoft.AspNetCore.Html
+
+@functions {
+    static IHtmlContent Icon(string d, int size = 18) => new HtmlString(
+        "<svg width=\"" + size + "\" height=\"" + size + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"" + d + "\"/></svg>");
+}
+
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnv
+
+@{
+    string? headerAvatar = null;
+
+    if (User.Identity?.IsAuthenticated == true &&
+        int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int headerUserId))
+    {
+        headerAvatar = ASPDOTNET.Services.AvatarStore.GetUrl(HostEnv.WebRootPath, headerUserId);
+    }
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string name) =>
+        string.Equals(currentController, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+
+<!DOCTYPE html>
+<html lang="en" data-theme="ocean">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - ASPDOTNET</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+    <style>
+        /* Make Bootstrap's "primary" colour follow the chosen theme everywhere */
+        :root,
+        html[data-theme="ocean"] {
+            --bs-primary: #0369a1;
+            --bs-primary-rgb: 3, 105, 161;
+            --bs-link-color: #0369a1;
+        }
+
+        html[data-theme="sunset"] {
+            --bs-primary: #be123c;
+            --bs-primary-rgb: 190, 18, 60;
+            --bs-link-color: #be123c;
+        }
+
+        html[data-theme="forest"] {
+            --bs-primary: #15803d;
+            --bs-primary-rgb: 21, 128, 61;
+            --bs-link-color: #15803d;
+        }
+
+        html[data-theme="berry"] {
+            --bs-primary: #a21caf;
+            --bs-primary-rgb: 162, 28, 175;
+            --bs-link-color: #a21caf;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: var(--bs-primary);
+            --bs-btn-border-color: var(--bs-primary);
+            --bs-btn-hover-bg: var(--bs-primary);
+            --bs-btn-hover-border-color: var(--bs-primary);
+            --bs-btn-active-bg: var(--bs-primary);
+            --bs-btn-active-border-color: var(--bs-primary);
+        }
+
+    </style>
+
+    <style>
+        .main-navbar {
+            background: var(--surface, #ffffff);
+            border-bottom: 1px solid var(--border, #dce5ee);
+            box-shadow: 0 4px 18px rgba(0,0,0,.06);
+            min-height: 70px;
+        }
+
+            .main-navbar .navbar-brand {
+                color: var(--text-primary, #183047);
+                font-size: 1.25rem;
+                letter-spacing: .5px;
+            }
+
+            .main-navbar .nav-link {
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+                color: var(--text-primary, #183047);
+                font-size: .8rem;
+                font-weight: 800;
+                letter-spacing: .6px;
+                padding: 9px 16px;
+                border: 2px solid rgba(var(--bs-primary-rgb), .30);
+                border-radius: 10px;
+                background: var(--surface, #ffffff);
+                white-space: nowrap;
+                transition: .2s ease;
+            }
+
+                .main-navbar .nav-link:hover {
+                    color: var(--bs-primary);
+                    border-color: var(--bs-primary);
+                    background: rgba(var(--bs-primary-rgb), .08);
+                    transform: translateY(-1px);
+                }
+
+                .main-navbar .nav-link.active {
+                    color: #fff;
+                    border-color: var(--bs-primary);
+                    background: var(--bs-primary);
+                    box-shadow: 0 4px 12px rgba(var(--bs-primary-rgb), .30);
+                }
+
+            .main-navbar .navbar-brand {
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+            }
+
+                .main-navbar .navbar-brand svg {
+                    color: var(--bs-primary);
+                }
+
+        /* Theme drop-down shown as an icon box; the list opens when it is clicked */
+        .theme-icon-select {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 42px;
+            border: 2px solid rgba(var(--bs-primary-rgb), .30);
+            border-radius: 10px;
+            background: var(--surface, #ffffff);
+            color: var(--bs-primary);
+            transition: .2s ease;
+        }
+
+            .theme-icon-select:hover {
+                border-color: var(--bs-primary);
+                background: rgba(var(--bs-primary-rgb), .08);
+            }
+
+            .theme-icon-select > svg {
+                pointer-events: none;
+            }
+
+            .theme-icon-select .theme-select {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                min-width: 0;
+                height: 100%;
+                padding: 0;
+                border: 0;
+                border-radius: 10px;
+                background: transparent;
+                color: transparent;
+                opacity: 0;
+                cursor: pointer;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+
+                .theme-icon-select .theme-select option {
+                    color: #183047;
+                    background: #ffffff;
+                }
+
+        .nav-user {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+        }
+
+        .main-navbar .theme-select {
+            min-width: 105px;
+            border: 2px solid rgba(var(--bs-primary-rgb), .30);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-weight: 700;
+            background: var(--surface, #ffffff);
+            color: var(--text-primary, #183047);
+            font-size: .82rem;
+        }
+
+        .nav-user {
+            color: var(--text-primary, #183047);
+            font-size: .85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .navbar-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+            .navbar-scroll .navbar-nav {
+                flex-wrap: nowrap;
+                gap: 10px;
+                padding: 6px 4px;
+            }
+
+        @@media (max-width: 1100px) {
+            .main-navbar .nav-link {
+                padding-left: 10px;
+                padding-right: 10px;
+                font-size: .75rem;
+            }
+        }
+    </style>
+
+    <script src="~/js/theme-switcher.js" asp-append-version="true"></script>
+</head>
+
+<body>
+
+    @if (User.Identity?.IsAuthenticated == true && ViewData["HideNav"] == null)
+    {
+        <nav class="navbar navbar-expand main-navbar px-3">
+
+            <a class="navbar-brand fw-bold me-4"
+               asp-controller="Home"
+               asp-action="Index">
+                @Icon("M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 10v6", 28)
+                <span>ASPDOTNET</span>
+            </a>
+
+            <div class="navbar-scroll flex-grow-1">
+                <ul class="navbar-nav align-items-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                            @Icon("M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10") HOME
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Course")" asp-controller="Course" asp-action="Index">
+                            @Icon("M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 21a2 2 0 012-2h13") COURSE
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Teacher")" asp-controller="Teacher" asp-action="Index">
+                            @Icon("M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75") TEACHER
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Student")" asp-controller="Student" asp-action="Index">
+                            @Icon("M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 10v6") STUDENT
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Feature")" asp-controller="Feature" asp-action="Index">
+                            @Icon("M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z") FEATURE
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Memory")" asp-controller="Memory" asp-action="Index">
+                            @Icon("M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01") MEMORY
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Payment")" asp-controller="Payment" asp-action="Index">
+                            @Icon("M2 7h20v12H2zM2 11h20") PAYMENT
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Contact")" asp-controller="Contact" asp-action="Index">
+                            @Icon("M3 5h18v14H3zM3 7l9 6 9-6") CONTACT
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <div class="theme-icon-select" title="Choose theme">
+                            @Icon("M12 3a9 9 0 100 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0021 10.7C21 6.4 17 3 12 3zM7.5 12a1 1 0 100-2 1 1 0 000 2zM9.5 8a1 1 0 100-2 1 1 0 000 2zM14.5 8a1 1 0 100-2 1 1 0 000 2z", 22)
+
+                            <select id="navbarTheme"
+                                    class="theme-select"
+                                    aria-label="Choose website theme">
+                                <option value="ocean">Ocean</option>
+                                <option value="sunset">Sunset</option>
+                                <option value="forest">Forest</option>
+                                <option value="berry">Berry</option>
+                            </select>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 ms-3">
+
+                <a asp-controller="Profile"
+                   asp-action="Index"
+                   class="nav-user profile-icon-link"
+                   style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:2px solid var(--bs-primary);border-radius:50%;padding:0;overflow:hidden;text-decoration:none"
+                   title="My profile (@User.Identity?.Name)"
+                   aria-label="My profile">
+                    @if (!string.IsNullOrEmpty(headerAvatar))
+                    {
+                        <img src="@headerAvatar" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover" />
+                    }
+                    else
+                    {
+                        @Icon("M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z", 22)
+                    }
+                </a>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="m-0">
+
+                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+
+        </nav>
+
+        <main role="main">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main class="auth-shell">
+
+            <aside class="auth-brand-panel">
+
+                <div class="auth-brand-content">
+
+                    <div class="auth-logo">
+                        <span class="auth-logo-icon">A</span>
+                        <span>ASPDOTNET</span>
+                    </div>
+
+                    <div class="auth-theme-section">
+
+                        <span class="auth-theme-label">CHOOSE YOUR THEME</span>
+
+                        <div class="auth-theme-buttons">
+
+                            <button type="button"
+                                    class="auth-theme-btn"
+                                    data-theme-btn="ocean"
+                                    aria-label="Ocean theme"
+                                    title="Ocean"></button>
+
+                            <button type="button"
+                                    class="auth-theme-btn"
+                                    data-theme-btn="sunset"
+                                    aria-label="Sunset theme"
+                                    title="Sunset"></button>
+
+                            <button type="button"
+                                    class="auth-theme-btn"
+                                    data-theme-btn="forest"
+                                    aria-label="Forest theme"
+                                    title="Forest"></button>
+
+                            <button type="button"
+                                    class="auth-theme-btn"
+                                    data-theme-btn="berry"
+                                    aria-label="Berry theme"
+                                    title="Berry"></button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="auth-brand-message">
+
+                        <span class="auth-eyebrow">WELCOME TO ASPDOTNET</span>
+
+                        <h1>Build Your Future With Knowledge.</h1>
+
+                        <p>
+                            A smarter academic platform to connect students,
+                            teachers and learning opportunities.
+                        </p>
+
+                    </div>
+
+                    <div class="auth-qr-section">
+
+                        <div class="auth-qr-placeholder"
+                             style="width:180px;height:180px;background:white;padding:8px;border:3px solid #64748b;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+
+                            <img src="@Url.Action("QrCode", "Home")"
+                                 alt="Scan to open ASPDOTNET Login"
+                                 style="width:100%;height:100%;object-fit:contain;" />
+
+                        </div>
+
+                        <div>
+                            <h6>Scan to access</h6>
+                            <p>Open ASPDOTNET on your mobile device.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="auth-brand-footer">
+                    © @DateTime.Now.Year ASPDOTNET. All rights reserved.
+                </div>
+
+            </aside>
+
+            <section class="auth-content-panel">
+                @RenderBody()
+            </section>
+
+        </main>
+    }
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
